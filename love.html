@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love Items</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --paper-bg: #f6f1e7;
+            --desk-bg: #e7dec8;
+            --ink-dark: #3b322c;
+            --ink-muted: #6e6055;
+            --accent-warm: #c86d51;
+            --accent-sage: #7c9070;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--desk-bg);
+            color: var(--ink-dark);
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .clearfix::after {
+            content: "";
+            display: table;
+            clear: both;
+        }
+
+        .font-handwriting {
+            font-family: 'Caveat', cursive;
+        }
+
+        .font-serif-story {
+            font-family: 'Lora', serif;
+        }
+
+        .desk-texture {
+            background-color: #e8dec9;
+            background-image: 
+                radial-gradient(rgba(139, 115, 85, 0.12) 1px, transparent 0),
+                radial-gradient(rgba(139, 115, 85, 0.08) 1px, transparent 0),
+                linear-gradient(135deg, rgba(255,250,240,0.4) 0%, rgba(196,178,150,0.3) 100%);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+        }
+
+        .lined-paper {
+            background-color: #fcf9f2;
+            background-image: linear-gradient(#e5dccb 1px, transparent 1px);
+            background-size: 100% 2rem;
+            line-height: 2rem;
+            box-shadow: 0 10px 25px -5px rgba(59, 50, 44, 0.12), 0 4px 10px -2px rgba(59, 50, 44, 0.06);
+        }
+
+        .washi-tape {
+            background-color: rgba(214, 158, 133, 0.65);
+            backdrop-filter: blur(1px);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            clip-path: polygon(2% 0%, 98% 2%, 100% 98%, 0% 95%);
+        }
+
+        .scrapbook-item {
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+            filter: drop-shadow(0 12px 16px rgba(45, 35, 25, 0.22));
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .scrapbook-item:hover {
+            transform: scale(1.09) rotate(0deg) translateY(-8px) !important;
+            filter: drop-shadow(0 22px 28px rgba(45, 35, 25, 0.32));
+            z-index: 30;
+        }
+
+        .scrapbook-item:active {
+            transform: scale(0.98) !important;
+        }
+
+        .page-view {
+            transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .page-hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(16px) scale(0.98);
+            position: absolute;
+            inset: 0;
+        }
+
+        .page-visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+            position: relative;
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .reel-spinning {
+            animation: spinSlow 3.5s linear infinite;
+        }
+
+        @keyframes floatGentle {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(1.5deg); }
+        }
+        .float-gentle {
+            animation: floatGentle 4s ease-in-out infinite;
+        }
+
+        .envelope-flap {
+            transform-origin: top;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .envelope-open .envelope-flap {
+            transform: rotateX(180deg);
+        }
+
+        .filter-warm { filter: sepia(0.28) contrast(1.05) brightness(1.03); }
+        .filter-vintage { filter: grayscale(0.5) sepia(0.76) hue-rotate(-15deg) contrast(0.95); }
+        .filter-bw { filter: grayscale(1) contrast(1.15); }
+        .filter-dreamy { filter: saturate(1.08) hue-rotate(15deg) brightness(1.07) contrast(0.50); }
+    </style>
+</head>
+<body class="desk-texture min-h-screen w-full relative overflow-x-hidden">
+
+<main id="home-view" class="page-view page-visible min-h-screen w-full flex flex-col items-center justify-center p-4 sm:p-8">        <!-- Kanvas Meja Responsif -->
+        <div id="desk-canvas" class="relative w-full max-w-6xl min-h-[85vh] sm:min-h-[80vh] rounded-3xl border border-[#d6c9b4]/70 bg-[#efe7d6]/60 backdrop-blur-[2px] shadow-inner flex flex-col items-center justify-center gap-6 sm:block p-6">            
+            <!-- Elemen Dekoratif Meja Halus -->
+            <div class="pointer-events-none absolute top-10 right-12 w-36 h-36 rounded-full border-[6px] border-[#b59b7c]/15 opacity-60 hidden md:block"></div>
+            <div class="pointer-events-none absolute bottom-12 left-16 w-24 h-24 rounded-full border-[3px] border-[#b59b7c]/10 opacity-50 hidden md:block"></div>
+
+            <!-- Item 1: Kamera Polaroid Antik -->
+            <button onclick="openItemPage('polaroid')" aria-label="Buka Kenangan Kamera Polaroid"
+                style="--tilt: -11deg; transform: rotate(-11deg);"
+                class="scrapbook-item sm:absolute sm:top-[8%] sm:left-[7%] md:left-[12%] w-40 sm:w-48 md:w-56 p-2 focus:outline-none">
+                <svg viewBox="0 0 220 220" class="w-full h-auto overflow-visible">
+                    <!-- Tali Kamera -->
+                    <path d="M35 85 C 10 60, 15 30, 45 45" fill="none" stroke="#8c5a3c" stroke-width="5" stroke-linecap="round"/>
+                    <!-- Bodi Utama Polaroid -->
+                    <rect x="25" y="45" width="170" height="135" rx="22" fill="#f7f3eb" stroke="#3b322c" stroke-width="4"/>
+                    <!-- Bagian Bawah Cokelat Kulit -->
+                    <path d="M25 130 H195 V158 C195 170 185 180 173 180 H47 C35 180 25 170 25 158 Z" fill="#c88a55" stroke="#3b322c" stroke-width="4"/>
+                    <!-- Garis Pelangi Khas Polaroid -->
+                    <rect x="103" y="130" width="5" height="50" fill="#e05a47"/>
+                    <rect x="108" y="130" width="5" height="50" fill="#f2a65a"/>
+                    <rect x="113" y="130" width="5" height="50" fill="#7c9070"/>
+                    <rect x="118" y="130" width="5" height="50" fill="#577590"/>
+                    <!-- Flash -->
+                    <rect x="42" y="60" width="38" height="24" rx="6" fill="#3b322c"/>
+                    <rect x="47" y="64" width="28" height="16" rx="3" fill="#e8eef2"/>
+                    <line x1="53" y1="64" x2="53" y2="80" stroke="#b8c4cc" stroke-width="2"/>
+                    <line x1="61" y1="64" x2="61" y2="80" stroke="#b8c4cc" stroke-width="2"/>
+                    <line x1="69" y1="64" x2="69" y2="80" stroke="#b8c4cc" stroke-width="2"/>
+                    <!-- Viewfinder -->
+                    <rect x="148" y="62" width="24" height="20" rx="5" fill="#3b322c"/>
+                    <circle cx="160" cy="72" r="5" fill="#6b8cae"/>
+                    <!-- Tombol Shutter Merah -->
+                    <circle cx="165" cy="108" r="12" fill="#d95d48" stroke="#3b322c" stroke-width="3"/>
+                    <!-- Lensa Utama -->
+                    <circle cx="110" cy="102" r="38" fill="#2e2926" stroke="#3b322c" stroke-width="4"/>
+                    <circle cx="110" cy="102" r="28" fill="#46403c" stroke="#6e655f" stroke-width="2"/>
+                    <circle cx="110" cy="102" r="18" fill="#1d2630"/>
+                    <circle cx="103" cy="95" r="6" fill="#ffffff" opacity="0.65"/>
+                    <circle cx="117" cy="109" r="2.5" fill="#8ecae6" opacity="0.7"/>
+                    <!-- Slot Foto Keluar -->
+                    <rect x="52" y="164" width="116" height="7" rx="3.5" fill="#2b2420"/>
+                </svg>
+            </button>
+
+            <!-- Item 2: Kaset Pita Retro  -->
+            <button onclick="openItemPage('cassette')" aria-label="Buka Kenangan Kaset Pita"
+                style="--tilt: 9deg; transform: rotate(9deg);"
+                class="scrapbook-item sm:absolute sm:top-[8%] sm:right-[7%] md:right-[13%] w-44 sm:w-52 md:w-60 p-2 focus:outline-none">
+                <svg viewBox="0 0 240 160" class="w-full h-auto overflow-visible">
+                    <!-- Bodi Kaset -->
+                    <rect x="15" y="15" width="210" height="130" rx="14" fill="#3d3530" stroke="#26201d" stroke-width="4"/>
+                    <!-- Label Stiker Kertas Krem & Oranye -->
+                    <rect x="28" y="27" width="184" height="84" rx="8" fill="#f5ebd6"/>
+                    <rect x="28" y="27" width="184" height="24" rx="6" fill="#d97757"/>
+                    <!-- Garis Tulisan Tangan Abstrak di Label -->
+                    <line x1="42" y1="39" x2="135" y2="39" stroke="#fcf9f2" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="175" y1="39" x2="198" y2="39" stroke="#fcf9f2" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Jendela Pita Tengah -->
+                    <rect x="54" y="60" width="132" height="38" rx="19" fill="#2b2522" stroke="#3d3530" stroke-width="3"/>
+                    <!-- Roda Gigi Kiri -->
+                    <circle cx="80" cy="79" r="14" fill="#f5ebd6"/>
+                    <circle cx="80" cy="79" r="6" fill="#2b2522"/>
+                    <line x1="80" y1="65" x2="80" y2="93" stroke="#2b2522" stroke-width="2.5"/>
+                    <line x1="66" y1="79" x2="94" y2="79" stroke="#2b2522" stroke-width="2.5"/>
+                    <!-- Roda Gigi Kanan -->
+                    <circle cx="160" cy="79" r="14" fill="#f5ebd6"/>
+                    <circle cx="160" cy="79" r="6" fill="#2b2522"/>
+                    <line x1="160" y1="65" x2="160" y2="93" stroke="#2b2522" stroke-width="2.5"/>
+                    <line x1="146" y1="79" x2="174" y2="79" stroke="#2b2522" stroke-width="2.5"/>
+                    <!-- Pita Cokelat di Tengah -->
+                    <rect x="102" y="68" width="36" height="22" rx="3" fill="#5e3a24"/>
+                    <!-- Trapesium Bawah Kaset -->
+                    <polygon points="48,145 62,118 178,118 192,145" fill="#2e2724" stroke="#26201d" stroke-width="3"/>
+                    <circle cx="76" cy="133" r="5" fill="#e8dec9"/>
+                    <circle cx="164" cy="133" r="5" fill="#e8dec9"/>
+                    <circle cx="102" cy="135" r="3.5" fill="#e8dec9"/>
+                    <circle cx="138" cy="135" r="3.5" fill="#e8dec9"/>
+                    <!-- Baut Sudut -->
+                    <circle cx="24" cy="24" r="3" fill="#8c827a"/>
+                    <circle cx="216" cy="24" r="3" fill="#8c827a"/>
+                    <circle cx="24" cy="136" r="3" fill="#8c827a"/>
+                    <circle cx="216" cy="136" r="3" fill="#8c827a"/>
+                </svg>
+            </button>
+
+            <!-- Item 3: Toples Bunga Mawar Merah & Hitam -->
+            <button onclick="openItemPage('flowerjar')" aria-label="Buka Kenangan Bunga Mawar"
+                style="--tilt: -4deg; transform: rotate(-4deg);"
+                class="scrapbook-item sm:absolute sm:top-[22%] sm:left-[44%] md:left-[34%] w-36 sm:w-44 md:w-48 p-2 focus:outline-none">
+            <svg viewBox="0 0 180 230" class="w-full h-auto overflow-visible">
+                <!-- Tutup Gabus  -->
+                <path d="M62 22 H118 L113 44 H67 Z" fill="#c69665" stroke="#3b322c" stroke-width="3.5" stroke-linejoin="round"/>
+                <!-- Bibir Toples Kaca -->
+                <rect x="56" y="42" width="68" height="11" rx="5" fill="#e3f1f5" stroke="#3b322c" stroke-width="3.5"/>
+                <!-- Bodi Toples Kaca -->
+                <path d="M64 53 H116 C132 62 140 76 140 96 V192 C140 206 129 216 115 216 H65 C51 216 40 206 40 192 V96 C40 76 48 62 64 53 Z" 
+                    fill="rgba(235, 247, 250, 0.65)" stroke="#3b322c" stroke-width="3.5"/>
+                <!-- Tangkai & Daun Mawar -->
+                <path d="M88 205 Q80 148 72 95" fill="none" stroke="#4f6343" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M92 205 Q100 145 108 90" fill="none" stroke="#4f6343" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M90 205 Q90 155 91 114" fill="none" stroke="#3c4d33" stroke-width="2.8" stroke-linecap="round"/>
+                <!-- Daun Kecil -->
+                <ellipse cx="75" cy="148" rx="9" ry="4.5" transform="rotate(-28 75 148)" fill="#5d754e" stroke="#3b322c" stroke-width="1.8"/>
+                <ellipse cx="105" cy="142" rx="9" ry="4.5" transform="rotate(28 105 142)" fill="#5d754e" stroke="#3b322c" stroke-width="1.8"/>
+
+                <!-- Mawar Merah  -->
+                <g transform="translate(72, 92)">
+                    <!-- Kelopak Luar Merah -->
+                    <circle cx="0" cy="-11" r="8.5" fill="#b8292f" stroke="#3b322c" stroke-width="2"/>
+                    <circle cx="11" cy="-3" r="8.5" fill="#c93238" stroke="#3b322c" stroke-width="2"/>
+                    <circle cx="7" cy="9" r="8.5" fill="#a62127" stroke="#3b322c" stroke-width="2"/>
+                    <circle cx="-7" cy="9" r="8.5" fill="#b8292f" stroke="#3b322c" stroke-width="2"/>
+                    <circle cx="-11" cy="-3" r="8.5" fill="#c93238" stroke="#3b32c" stroke-width="2"/>
+                    <!-- Inti Mawar Merah -->
+                    <circle cx="0" cy="0" r="9.5" fill="#8f191e" stroke="#3b322c" stroke-width="2"/>
+                    <path d="M-4.5 -1 A5 5 0 0 1 4.5 -1 A4 4 0 0 1 0 4.5" fill="none" stroke="#e05258" stroke-width="1.8" stroke-linecap="round"/>
+                </g>
+
+                <!-- Mawar Hitam  -->
+                <g transform="translate(108, 88)">
+                    <!-- Kelopak Luar Hitam / Charcoal -->
+                    <circle cx="0" cy="-11" r="8.5" fill="#2c292b" stroke="#181617" stroke-width="2"/>
+                    <circle cx="11" cy="-3" r="8.5" fill="#383437" stroke="#181617" stroke-width="2"/>
+                    <circle cx="7" cy="9" r="8.5" fill="#232022" stroke="#181617" stroke-width="2"/>
+                    <circle cx="-7" cy="9" r="8.5" fill="#2c292b" stroke="#181617" stroke-width="2"/>
+                    <circle cx="-11" cy="-3" r="8.5" fill="#383437" stroke="#181617" stroke-width="2"/>
+                    <!-- Inti Mawar Hitam -->
+                    <circle cx="0" cy="0" r="9.5" fill="#181617" stroke="#3b322c" stroke-width="1.8"/>
+                    <path d="M-4.5 -1 A5 5 0 0 1 4.5 -1 A4 4 0 0 1 0 4.5" fill="none" stroke="#6e676c" stroke-width="1.6" stroke-linecap="round"/>
+                </g>
+
+                <!-- Kuncup Mawar Merah Kecil di Tengah Bawah -->
+                <g transform="translate(91, 114)">
+                    <circle cx="0" cy="0" r="8" fill="#a82329" stroke="#3b322c" stroke-width="1.8"/>
+                    <path d="M-3.5 -1 A4 4 0 0 1 3.5 -1" fill="none" stroke="#de4e54" stroke-width="1.5" stroke-linecap="round"/>
+                </g>
+
+                <!-- Tali Rami & Tag Gantung Kosong di Leher Toples -->
+                <path d="M61 56 Q90 64 119 56" fill="none" stroke="#a67c52" stroke-width="4"/>
+                <polygon points="106,60 124,72 116,86 98,74" fill="#f5ebd6" stroke="#3b322c" stroke-width="2"/>
+                <!-- Kilau Kaca -->
+                <path d="M52 88 V184" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+            </svg>
+        </button>
+
+            <!-- Item 4: Tiket Perjalanan Vintage  -->
+            <button onclick="openItemPage('ticket')" aria-label="Buka Kenangan Tiket Perjalanan"
+                style="--tilt: 14deg; transform: rotate(14deg);"
+                class="scrapbook-item sm:absolute sm:bottom-[20%] sm:left-[8%] md:left-[15%] w-44 sm:w-52 md:w-56 p-2 focus:outline-none">
+                <svg viewBox="0 0 240 130" class="w-full h-auto overflow-visible">
+                    <!-- Bentuk Tiket dengan Lengkungan Sobekan -->
+                    <path d="M20 20 H165 A10 10 0 0 0 185 20 H220 V48 A14 14 0 0 0 220 82 V110 H185 A10 10 0 0 0 165 110 H20 V82 A14 14 0 0 0 20 48 Z" 
+                          fill="#f2d399" stroke="#3b322c" stroke-width="3.5" stroke-linejoin="round"/>
+                    <!-- Bingkai Garis Dalam -->
+                    <rect x="30" y="30" width="130" height="70" rx="4" fill="none" stroke="#9c6b3b" stroke-width="1.5"/>
+                    <!-- Garis Perforasi Sobekan -->
+                    <line x1="175" y1="26" x2="175" y2="104" stroke="#3b322c" stroke-width="2.5" stroke-dasharray="5 5"/>
+                    <!-- Ikon Bintang & Garis Tiket  -->
+                    <polygon points="56,48 59,55 67,55 61,60 63,67 56,63 49,67 51,60 45,55 53,55" fill="#c86d51"/>
+                    <line x1="78" y1="52" x2="145" y2="52" stroke="#3b322c" stroke-width="3.5" stroke-linecap="round"/>
+                    <line x1="78" y1="63" x2="128" y2="63" stroke="#7a644e" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="45" y1="82" x2="145" y2="82" stroke="#9c6b3b" stroke-width="2" stroke-dasharray="3 3"/>
+                    <!-- Barcode Abstrak di Bagian Sobekan -->
+                    <line x1="190" y1="42" x2="190" y2="88" stroke="#3b322c" stroke-width="3"/>
+                    <line x1="196" y1="42" x2="196" y2="88" stroke="#3b322c" stroke-width="1.5"/>
+                    <line x1="202" y1="42" x2="202" y2="88" stroke="#3b322c" stroke-width="4"/>
+                    <line x1="209" y1="42" x2="209" y2="88" stroke="#3b322c" stroke-width="2"/>
+                </svg>
+            </button>
+
+            <!-- Item 5: Kompas Kuningan & Gantungan Kunci  -->
+            <button onclick="openItemPage('compass')" aria-label="Buka Kenangan Kompas Kuningan"
+                style="--tilt: -15deg; transform: rotate(-15deg);"
+                class="scrapbook-item sm:absolute sm:bottom-[30%] sm:right-[8%] md:right-[14%] w-36 sm:w-44 md:w-48 p-2 focus:outline-none">
+                <svg viewBox="0 0 190 210" class="w-full h-auto overflow-visible">
+                    <!-- Cincin Gantungan Atas -->
+                    <circle cx="95" cy="24" r="14" fill="none" stroke="#9e7638" stroke-width="5"/>
+                    <rect x="86" y="34" width="18" height="14" rx="4" fill="#c99b49" stroke="#3b322c" stroke-width="3"/>
+                    <!-- Casing Luar Kompas Kuningan -->
+                    <circle cx="95" cy="118" r="72" fill="#d9ab54" stroke="#3b322c" stroke-width="4"/>
+                    <circle cx="95" cy="118" r="60" fill="#fcf8ee" stroke="#8a6526" stroke-width="3"/>
+                    <!-- Penanda Arah Mata Angin -->
+                    <line x1="95" y1="64" x2="95" y2="74" stroke="#c86d51" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="95" y1="162" x2="95" y2="172" stroke="#3b322c" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="41" y1="118" x2="51" y2="118" stroke="#3b322c" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="139" y1="118" x2="149" y2="118" stroke="#3b322c" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Jarum Kompas -->
+                    <g transform="rotate(32 95 118)">
+                        <polygon points="95,74 104,118 86,118" fill="#d95d48" stroke="#3b322c" stroke-width="2"/>
+                        <polygon points="95,162 104,118 86,118" fill="#4f6d7a" stroke="#3b322c" stroke-width="2"/>
+                    </g>
+                    <!-- Poros Tengah -->
+                    <circle cx="95" cy="118" r="7" fill="#d9ab54" stroke="#3b322c" stroke-width="2.5"/>
+                    <!-- Gantungan Kunci Kecil di Samping -->
+                    <path d="M107 26 C135 28, 152 48, 148 72" fill="none" stroke="#8c5a3c" stroke-width="3.5" stroke-linecap="round"/>
+                    <circle cx="148" cy="78" r="8" fill="#c86d51" stroke="#3b322c" stroke-width="2.5"/>
+                </svg>
+            </button>
+
+            <!-- Item 6: Strip Polaroid Photobooth - digeser ke tengah kiri biar ga nabrak toples -->
+            <button type="button" onclick="openItemPage('photobooth')" aria-label="Buka Kenangan Photobooth Pemandangan"
+                style="--tilt: 6deg; transform: rotate(6deg);"
+                class="scrapbook-item sm:absolute sm:bottom-[10%] sm:left-[45%] md:left-[50%] w-24 sm:w-28 p-1.5 focus:outline-none">
+                <div class="bg-[#fcfaf5] p-2 pb-4 rounded-sm shadow-md border border-[#d8ccb8] flex flex-col gap-1.5">
+                    <!-- Frame 1: Langit Pagi & Bukit -->
+                    <div class="w-full h-11 sm:h-12 rounded-[2px] overflow-hidden border border-[#e3d9c6]">
+                        <svg viewBox="0 0 120 70" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">
+                            <rect width="120" height="70" fill="#dbeaf0"/>
+                            <circle cx="88" cy="20" r="9" fill="#f7d08a"/>
+                            <path d="M0 46 Q34 24 72 48 L72 70 L0 70 Z" fill="#8fa882"/>
+                            <path d="M44 52 Q84 28 120 47 L120 70 L44 70 Z" fill="#6b8560"/>
+                        </svg>
+                    </div>
+                    <!-- Frame 2: Senja Hangat & Gunung -->
+                    <div class="w-full h-11 sm:h-12 rounded-[2px] overflow-hidden border border-[#e3d9c6]">
+                        <svg viewBox="0 0 120 70" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">
+                            <linearGradient id="sunsetSky" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#e89974"/>
+                                <stop offset="100%" stop-color="#f7d39c"/>
+                            </linearGradient>
+                            <rect width="120" height="70" fill="url(#sunsetSky)"/>
+                            <circle cx="62" cy="36" r="13" fill="#f5b064"/>
+                            <polygon points="0,70 38,34 74,70" fill="#7c6354"/>
+                            <polygon points="48,70 88,30 120,70" fill="#5e493d"/>
+                        </svg>
+                    </div>
+                    <!-- Frame 3: Danau & Langit Tenang -->
+                    <div class="w-full h-11 sm:h-12 rounded-[2px] overflow-hidden border border-[#e3d9c6]">
+                        <svg viewBox="0 0 120 70" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">
+                            <rect width="120" height="42" fill="#c9dce3"/>
+                            <rect y="42" width="120" height="28" fill="#8bb0bd"/>
+                            <path d="M0 42 Q30 31 60 40 T120 36 L120 43 L0 43 Z" fill="#6c8770"/>
+                            <line x1="35" y1="52" x2="85" y2="52" stroke="#eef6f8" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+                        </svg>
+                    </div>
+                </div>
+            </button>
+
+        </div>
+        <footer class="mt-4 text-center">
+            <p class="font-handwriting text-lg sm:text-xl text-[#6e6055]/85 tracking-wide">
+                made with love by <span class="font-bold text-[#c86d51]">Acel</span> (Ale Axellion)
+            </p>
+        </footer>
+    </main>
+
+       <section id="detail-view" class="page-view page-hidden min-h-screen w-full py-6 px-4 sm:px-8 flex flex-col items-center">
+        
+        <!-- Bar Navigasi Atas dengan Tombol Back Estetik -->
+        <div class="w-full max-w-3xl flex items-center justify-between mb-6">
+            <button onclick="goBackHome()" 
+                class="group inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-[#fcf9f2] hover:bg-[#3b322c] text-[#3b322c] hover:text-[#fcf9f2] border border-[#3b322c]/20 shadow-sm transition-all duration-300 cursor-pointer">
+                <svg class="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-1" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+                <span class="text-sm font-medium tracking-wide">Back</span>
+            </button>
+
+            <span id="detail-badge" class="font-handwriting text-xl sm:text-2xl text-[#6e6055] px-4 py-1 rounded-full bg-[#fcf9f2]/70 border border-[#d6c9b4]">
+                #01
+            </span>
+        </div>
+
+        <!-- Kontainer Utama Halaman Detail -->
+        <article id="detail-content" class="w-full max-w-3xl bg-[#fcf9f2]/90 backdrop-blur-sm rounded-3xl border border-[#d6c9b4] shadow-xl p-6 sm:p-10 relative overflow-hidden">
+            <!-- Washi Tape Hiasan Sudut -->
+            <div class="washi-tape absolute -top-2 left-10 w-28 h-7 -rotate-3 pointer-events-none"></div>
+            <div class="washi-tape absolute -top-2 right-12 w-24 h-7 rotate-6 pointer-events-none" style="background-color: rgba(124, 144, 112, 0.55);"></div>
+
+            <!-- 1. Bagian Atas: Ilustrasi Utama & Widget Interaktif Unik Tiap Halaman -->
+            <div id="detail-hero-area" class="flex flex-col items-center justify-center mb-8"></div>
+
+            <!-- 2. Bagian Tengah: Judul & Kalimat/Cerita Singkat yang Hangat -->
+            <div class="text-center max-w-xl mx-auto mb-10">
+                <h1 id="detail-title" class="font-handwriting text-4xl sm:text-5xl font-bold text-[#3b322c] mb-3"></h1>
+                <p id="detail-date" class="text-xs uppercase tracking-[0.2em] text-[#8c7a6b] mb-5"></p>
+                <p id="detail-story" class="font-serif-story text-base sm:text-lg leading-relaxed text-[#4a3f37]"></p>
+            </div>
+
+            <!-- 3. Bagian Bawah: Elemen Surat Interaktif  -->
+            <div id="detail-letter-area" class="max-w-xl mx-auto"></div>
+        </article>
+
+        <footer class="mt-6 mb-2 text-center">
+            <p class="font-handwriting text-lg sm:text-xl text-[#6e6055]/85 tracking-wide">
+                made with love by <span class="font-bold text-[#c86d51]">Acel</span> (Ale Axellion)
+            </p>
+        </footer>
+    </section>
+
+    <script>
+        const SCRAPBOOK_DATA = {
+            polaroid: {
+                badge: "Paras Indahnya yang akan ku kenang",
+                title: "Pergantian hari yang mungkin disebut 'Memikat' perhatian kita",
+                date: "21 Desember • Pukul 00:00 WIB",
+                story: `Mas punya banyak foto indah dari kamu, cantik. Sebenernya kalo dipikir-pikir itu semuanya indah, cantik, dan imut. 
+                Bisa ga request berhenti imut (hihu). Jangan berhenti jadi imut ya sayang, mas mau liat kamu cantik terus. Disaat kamu 
+                ngerasa ga cantik juga buat mas kamu bakal selalu cantik ya. Kalo bisa mas pandang 24 jam juga mas rela, mas mau, dan mas 
+                siap. Hari yang spesial, ya kan sayang? Bulan kedua kita rayakan lagi berdua ya sayang. Waktu berjalan sangat cepat, mungkin 
+                diantara kita ga bener-bener sadar karena kita habiskan dengan banyak berbicara melalui speaker hp itu. Suara kamu berhasil bikin
+                aku terpikat. Ga cuman sekali, tapi berkali-kali, mas bisa bilang kalo suara kamu candu banget, dan sehari tanpa dengerin suara 
+                kamu, rasanya hidup mas ilang separuh. Mas selalu hadirkan waktu sesedikit atau pun selama apapun itu, mas selalu hadirkan waktu
+                itu. Dan datanglah hari ini. Tidak pernah terlintas mas bakal buat seperti ini, ini cukup dadakan tapi sebenernya juga udah 
+                mas planning cukup jauh. Hadiah mensive kali ini semuanya mas buat sendiri tanpa ada campur tangan orang lain. Mungkin akan jauh 
+                dari kata sempurna, tapi mas bikin dengan semua hati dan kemampuan mas, semoga ini bisa salah satu hadiah simple yang akan kamu 
+                buka dan baca beberapa kali, apa lagi disaat mas kurang bisa aktif, semoga bisa menemani kamu ya, ntik. Terakhir, mas sekali lagi 
+                bakal bilang, Happy mensive sayang, makasih ya cantik udah mau genggam tangan mas sampe hari ini, genggam terus tangan mas ya 
+                sayang, mas masih mau menelusuri semua jalur bareng sama kamu sayang, mas juga mau menjelajahi dan mempelajari hadiah-hadiah 
+                indah dan dadakan yang selalu berhasil bikin kamu salting ya sayang. Jadi perbolehkan mas untuk terus jalan bareng kamu ya sayang.`,
+                letterTitle: "Kepada sosok indah yang selalu ku dambakan,",
+                letterBody: [
+                    "Sangat jarang ku sebut kata-kata sepenuhnya dengan bahasa baku. aku juga bukan bagian yang pintar menulis sastra, sehingga mungkin akan cukup aneh jika aku menulis dengan kalimat dan bahasa yang dipandang 'indah'",
+                    "Namun untuk sosok indah satu ini, akan ku lakukan apa pun itu untuk membuat dirimu terpukau. Parasmu cukup indah, aku bahkan tidak bisa berhenti melihat seberapa indah lengkukan wajahmu. Aku selalu terpaku setiap harus melihat parasmu. Bagaikan bunga yang mekar dari gelapnya sebuah taman kosong, warnamu berhasil menjadi perhatian penuh untuk orang-orang yang selalu merasa dirinya kesepian.",
+                    "Kau selalu menjadi sosok yang hadir, kau selalu menjadi sosok yang cerita. Aku paham bahwa banyak sekali luka yang mungkin telah kau tanggung, tapi akan aku katakan bahwa beban itu tidak akan merusak indahnya warnamu. Bagiku, kamu adalah bunga yang memiliki banyak sekali cara untuk bertahan hidup meskipun banyak orang ingin mencabutmu. Dan semenjak aku berhasil bertemu dengan kamu, aku juga ingin menjaga bunga itu dengan sepenuh hatiku, aku ingin membuat kamu terus mekar, dan aku ingin membuat kamu lebih bersinar.",
+                    "Tidak pernah aku sangka bahwa aku bisa menemukan bunga indah dan lembut itu. Jika semesta memperbolehkan aku menjaga bunga ini, maka ratusan kali juga akan aku berikan nutrisi yang baik agar paras indahmu itu tidak layu begitu saja. Aku ingin membuat rasa sepi dan lelahmu itu menjadi perasaan yang lebih hidup, karena pada dasarnya kamu tidak akan pernah sendirian selama kamu ada bersama aku."
+                ],
+                letterSign: "Dari seseorang yang selalu menyimpan semua bentuk indahmu.",
+                photoCaption: "Aku & sosok Indah satu ini, 2026"
+            },
+            cassette: {
+                badge: "Lagu yang selalu terlintas",
+                title: "Playlist yang Tidak Akan Pernah Terlupakan",
+                date: "Side A • Track 01",
+                story: "Tiga lagu yang sempet terlintas selama mas bikin ini. Kamu bisa dengerin dulu kalo kamu mau sayang. Lagu ini bikin mas inget sama kamu. Intinya mas sayang banget sama kamu ntik, di segala situasi dan kondisi, mas bakal selalu sayang kamu dengan sangat tulus. Kalo semua lagu tentang jatuh cinta bisa mas taruh disni juga kayaknya udah ada 100 mas masukin, sayangnya nanti kalo terlalu banyak jadi ga bisa diputer, jadi mas pilih beberapa aja dan tentunya diakhir adalah lagu dari group favorite kamu.",
+                letterTitle: "Lagu ini mas khususkan untuk pacar mas,",
+                letterBody: [
+                    "Fungsi lagu-lagu ini adalah untuk bikin kamu inget tentang seberapa pedulinya mas ke kamu. Mas setiap bilang mas sayang kamu, sejujurnya itu ga pernah bohong. Mas selalu ngetik sambil senyum, sambil mikir nama kamu, dan sambil mendoakan nama kamu agar kamu selalu aman. Lagu-lagu ini akan mendeskripsikan tentang banyaknya usaha yang selalu pengen mas keluarkan. Selain pengen bikin kamu seneng dan salting, mas juga mau ingetin kamu kalo kamu ga pernah sendirian, kamu selalu punya mas buat rumah kamu dan kamu bebas bercerita sama mas tanpa harus ada rasa takut dengan reaksi mas karena tentunya mas ga akan pernah menilai diri kamu.",
+                    "Semoga lagu-lagu ini juga bisa menemani hari-hari kamu yang rasanya gloomy, mengingat kalo situasi keliatannya sulit, cinta mas ga akan pernah bikin kamu ngerasa sulit dan bingung. Mas akan selalu coba biar semuanya jelas, biar kamu ga ngerasa digantung atau dijanjikan sesuatu yang ga bisa mas lakukan. Semuanya akan mas usahakan selama mas bisa mas akan bilang 'Bisa' tapi kalo mas ga bisa mungkin mas akan dengan jujur bilang ga bisa menyanggupi itu, tapi semuanya akan mas usahakan ya sayang. Kamu ga harus susah susah cari jawaban tentang seberapa seriusnya mas sama kamu, karena mas bakal coba kasih semua action nyata yang bikin kamu percaya kalo bahkan mas bisa beli dunia ini untuk kamu."
+                ],
+                letterSign: "Tertanda, Pacar kamu",
+                quotes: [
+                    "\"if it's not you, it's not anyone\"",
+                    "\"and 'you are the only one I'll ever love.' Kamu akan menjadi satu-satunya pilihanku.\"",
+                    "\"Bahkan jika kita tidak pernah bertemu, aku tidak yakin akan menemukan cinta seindah Vian\"",
+                    "\"Dan kau hadir merubah segalanya menjadi lebih indah\"",
+                    "\"It's you and me only, two fools on this journey\"",
+                    "\"In a hundred chances, I will still always choose your name, Ein.\""
+                ]
+            },
+            flowerjar: {
+                badge: "Bunga Mawar",
+                title: "Bunga yang menjadi alasan kamu tersenyum,",
+                date: "Merah menandakan cinta, dan hitam menandakan keberanian tulus",
+                story: `Bunga ini bisa di beri air kemudian bisa dibuat buket, pencet aja tombolnya. Semua tombol bisa di pencet dan reaksinya pun beda-beda, seharusnya dari awal kamu udah sadar ya sayangg, kalo baru sadar juga semuanya masih bisa kamu akses lagi. Kembali lagi dengan bunga mawar, tapi kali ini mas bawa dengan
+                dengan yang warna hitam juga, karena kamu bilang kalo kamu suka bunga mawar merah dan hitam yang indah itu. Mas ga bisa bohong, mawar emang indah dan dia punya caranya sendiri untuk memamerkan keindahannya, ada beberapa yang ga suka sama mawar karena durinya tajem, tapi itu cara dia melindungi diri. Mas bisa liat 
+                bunga itu di kamu. Kamu cantik, cantik banget tapi mungkin ada banyak cara orang-orang buat bikin kamu sedih dan marah, dan kamu selalu mencoba melindungi diri kamu sendiri, bukan karena kamu egois, tapi karena kamu paham seberapa berharganya diri kamu. Katanya, dengan orang yang tepat, mereka paham 
+                gimana caranya megang mawar tanpa harus terluka. Ga harus motong semua durinya juga, tapi mereka paham betul cara handlenya. Mas harap kamu sadar kalo ada orang yang bisa menjaga kamu dengan baik, dan mas ga akan biarin kamu layu, kalo kamu butuh air yang lebih banyak juga mas bakal nyalain keran 24 jam biar kamu
+                ga layu. Mas mungkin belum sempurna dalam menjaga kamu dan semuanya yang bener-bener bisa tau, paham, dan menjaga kamu adalah diri kamu sendiri, tapi mas bakal selalu berusaha pahami kamu. Kalo ada hal-hal yang mau kamu ceritain ke mas, ceritakan aja ya sayang. Apa pun itu cerita aja, sekalipun itu masalah pribadi
+                kamu, kalo kamu rasa mau bilang sama mas, mas bakal dengerin cerita kamu dengan baik ya sayang.`,
+                letterTitle: "Surat singkat untuk menyemangati kamu,",
+                letterBody: [
+                    "Sayang, mungkin mas ga selamanya bakal 24 jam hadir, dan pasti ada beberapa waktu tabrakan dimana saat kamu butuh semangat tapi mas masih ada keperluan lain. Maka dari surat ini mas mau ucapkan banyak semangat buat kamu, biar kamu selalu inget kalo mas lagi jauh dari hp, masih ada kalimat semangat yang bisa nemenin kamu yaa sayang.",
+                    "Semangat ya sayang buat kegiatannya, apapun kegiatan yang kamu lakukan, selama itu baik, mas selalu dukung ya cantik, mas selalu bangga dengan pilihan kamu kalo itu pilihan terbaik kamu. Semangat juga ya, semoga ga ada yang bikin kamu ngerasa banyak tertekan, ntah itu orang-orang yang hadir secara langsung atau ga. Mas tau kadang hari-hari kamu bisa aja kerasa penuh atau bikin kepala agak pusing, tapi kamu ga harus nanggung semuanya sendirian ya ein, jadi semangat terus ya sayang, mas ada di sini buat dengerin cerita kecil kamu, keluh kesah kamu, atau sekadar nemenin diem kalo kamu lagi males ngomong. Pelan-pelan aja ya dijalaninnya, ga perlu buru-buru sampe bikin kamu lupa napas atau lupa istirahat, dan tetep semangat buat ngelakuin bagian-bagian kecil di hari kamu karena buat mas usaha kamu sekecil apa pun udah punya arti besar banget. Kalo suatu saat kamu ngerasa langkahmu lagi berat atau hasilnya belum sesuai sama yang kamu harepin, jangan langsung nyalahin diri sendiri ya sayang, tarik napas sebentar lalu semangat lagi ya cantik, inget aja betapa kerasnya kamu udah nyoba dan bertahan sejauh ini. Semoga di sela-sela kesibukan kamu masih ada ruang buat senyum tulus, buat ngerasain hal-hal kecil yang bikin hati adem, dan buat nginget bahwa kamu layak dapet banyak hal baik, semangat ngejalanin semuanya ya ein. Mas percaya sama proses kamu, percaya sama kuatnya kamu, dan bakal terus nyemangatin kamu dari belakang sambil ngeliat kamu tumbuh jadi versi terbaik yang bikin kamu nyaman, semangat ya sayang. Jangan lupa minum air, makan yang cukup, dan rebahin badan kalo udah capek, karena mas pengen kamu selalu sehat, tenang, dan ngerasa disayang sepenuh hati, semangat terus buat hari ini dan hari-hari ke depannya ya cantik."
+                ],
+                letterSign: "Dengan penuh perasaan mendalam, Ale"
+            },
+            ticket: {
+                badge: "Tiket Perjalanan",
+                title: "Perjalanan selama 2 bulan",
+                date: "Kereta menuju hatimu • Kursi 15S",
+                story: "Untuk beberapa orang 2 bulan mungkin terdengar singkat, tapi untuk beberapa orang juga 2 bulan itu bukan perjalanan yang singkat. Ga semua orang ada di tahap ini, dan ga semua orang berhasil bisa sampe ditahap ini. Tapi cukup keren karena selama 2 bulan kita masih ada dalam posisi yang sama. Perjalanan ini pasti ga akan mudah, pasti bakal banyak banget halangannya, tapi semua halangan pasti ada jalan keluarnya, ntah itu butuh waktu atau ga, pasti ada jalan keluarnya. Mas mau selalu cari jalan keluar itu, apa pun yang terjadi semoga kita selalu punya cara terbaik buat selesaiin tanpa harus terlibat emosi apapun itu, kalo bisa dengan kepala dingin aja. Lebih baik kalo semuanya bisa aman dalam waktu yang lama ya sayang.",
+                letterTitle: "Pesan yang ingin mas sampaikan,",
+                letterBody: [
+                    "Perjalanan kita ini awalnya ga pernah ketebak. Mas sendiri ga komitmen buat ngulang punya hubungan lagi, dan kamu juga kayaknya masih harus mempertimbangkan banyak hal. Tapi dari cerita yang didapat, adanya percakapan kita itu awalnya dari kamu yang dapet dare buat nyari muse Auau ya, yang kemudian ntah gimana itu berhasil bawa kamu ke mas. Mas diawal juga mungkin balesnya karena emang mas lagi cari banyak temen.",
+                    "Siapa yang bakal nebak kalo dari percakapan biasa tiba-tiba bisa jadi lebih intimate dan serius? Awalnya banyak bercandaan dan banyak saling ejek, masih inget dengan sebutan kamu sebagai bocil dan mas sebagai kakek. Kamu ga suka dipanggil bocil dan mas marah dipanggil kakek, tapi lucunya dari percakapan itu justru yang bikin kita bisa semakin deket. Mas sendiri ga pernah nyangka bakal jadi pasangan kamu, kamu yang berhasil bikin mas sendiri memutuskan buat buka hp disaat itu mas lagi emosi banget karena ada hal yang bikin mas ngerasa capek banget, tapi mas ga bisa lampiasin ke siapa-siapa berujung mas diem dan lebih milih buka HP buat healing, lucunya roomchat yang mas buka cuman roomchat kamu, mas nyoba beberapa kali stay on nunggu balasan kamu, beberapa kali mas balik kerja tapi cuman beberapa menit aja abis itu lanjut lagi bales kamu. Ntah magnet dateng dari mana tapi kamu beneran berhasil bikin mas bertahan di roomchat kamu. Dan lama kelamaan, perasaan itu muncul tiba-tiba setelah mas sadar kalo selama ini yang lebih banyak mas respon dan bisa bikin senyum sendiri tanpa mas sadar adalah kamu sayang.",
+                    "Dari awalan yang kayak gitu tiba-tiba udah jalan 2 bulan ya sayang, 2 bulan kita disebut sebagai pasangan. Mas bersyukur banget karena mas bisa jadi pasangan kamu, mas bersyukur banget bisa jaga kamu sampe hari ini. Perjalanan ini tentunya masih panjang banget, dan mas masih mau jalani itu semua bareng sama kamu sayang, jadi perbolehkan mas untuk terus membawa tiket ini sampe waktu yang lama ya sayang. 3 bulan, 4 bulan, 5 bulan atau setahun, biarkanlah mas usahakan semuanya buat kamu sayang."
+                ],
+                letterSign: "Sampai jumpa di bulan berikutnya"
+            },
+            compass: {
+                badge: "Kompas harapan",
+                title: "Arah Pulang dan Harapan",
+                date: "Datang dari hati untuk hati yang lembut",
+                story: `Ada banyak jalan yang bisa mas pilih buat paham apa itu arti rumah yang sebenarnya. Tapi ntah kenapa arah mata angin itu selalu bawa jalan mas ke kamu. Dari hari itu juga 
+                mas baru sadar kalo sebenernya mas udah ketemu sama seseorang yang bisa mas sebut sebagai rumah mas, dimana mas sendiri ga harus jadi sempurna, mas bisa tetep diem, mas bisa charge 
+                energi mas, mas bisa banyak ngobrol dan banyak ketawa, mas bisa alay, mas bisa sedih, mas bisa marah, dan mas bisa capek tanpa ada yang menilai itu semua. Mas sadar kalo bareng sama 
+                kamu, mas bisa jadi diri mas sendiri tanpa mas harus ngerasa takut bikin kamu risih atau ga nyaman, karena kamu selalu sediain ruang buat mas merasa ga sempurna, dan sama halnya 
+                dengan kamu. Mas berharap semoga hadirnya mas juga bisa jadi rumah buat kamu ya sayang tanpa kamu harus merasa takut sedikit pun. Mungkin masih ada beberapa yang belum siap kamu lihatkan 
+                ke mas, atau belum semuanya bisa kamu percayakan ke mas, tapi mas bersyukur dan berterima kasih karena kamu selalu berusaha untuk terbuka sama mas dan menceritakan semua tentang hidup 
+                kamu ya sayang. Mas emang ga jago dalam setiap kata-kata, apa lagi kalo mas ga ada dalam sepatu kamu, tapi mas bakal selalu nyoba pahami posisi kamu ya sayang. Kalo memang ada pandangan 
+                mas yang kurang cocok sama kamu, kamu bisa sampaikan itu tanpa kamu harus ngerasa takut mas bakal lawan kamu. Pendapat diri kamu sendiri juga berharga sayang, dan mas akan coba lihat 
+                pandangan kamu dengan baik. Mas juga mau bilang makasih karena udah jadi rumah mas ya sayang. Bahkan kalo disaat mas ga tau arah jalan pulang, dan bingung harus kemana kalo mas ngerasa 
+                kayaknya udah ga ada arahan yang bener lagi, kamu selalu buka pintu kamu buat mas masuk dan beristirahat sama kamu. Makasih udah bolehin mas dengerin kamu dan bertahan diem sebentar 
+                karena rasa capek mas, makasih udah jadi sumber mas senyum disaat mas rasa ada banyak alasan mas buat capek dan sedih, tapi setiap bareng kamu gigi mas selalu kering sendiri`,
+                letterTitle: "Sedikit kata dariku,",
+                letterBody: [
+                    "Sayang, mungkin ada banyak alasan buat kamu nyerah, tapi mas makasih banget sama kamu ya sayang, makasih karena kamu mau bertahan sejauh ini. Mas paham pastinya itu semua ga gampang, dan mas tau ada banyak banget alasan buat kamu mundur dan nyerah, tapi makasih ya sayang kamu lebih memilih buat bertahan dan terus berpegang sama mas. Mas juga tau mungkin kedepannya ga akan gampang, tapi mas yakin kamu bisa lalui semuanya ya sayang, mas bakal selalu nemenin kamu, mas bakal ada disisi kamu setiap saat ya sayang, bahkan kalo disaat itu mas sendiri lagi sibuk dan jauh, inget kalo doa dan hati mas bakal inget nama kamu terus sayang.",
+                    "Mas harap semoga kedepannya juga di rumah kita ini ga harus ada pertengkaran yang terlalu hebat sampe harus menguras semua emosi dan tenaga ya sayang. Mas juga harap semoga kehidupan kamu juga berjalan lebih baik, bilang aja sama mas kalo ada yang bikin kamu kenapa-napa, nanti mas sinisin, mas marahin, mas kata-katain juga. Semoga kamu dijauhi dari orang-orang aneh pengganggu hidup kamu ya sayang. Cinta mas bakal terus mengalir ke kamu sayang, karena kamu pantes buat sepenuhnya dapetin isi hati mas. Semoga kamu bisa rasain semua cinta mas itu ya sayangg."
+                ],
+                letterSign: "Selalu mas doakan, itu janji mas.",
+                wishes: [
+                    "❤ Semoga hari ini kamu bisa menemukan alasan kecil untuk tersenyum ya sayang.",
+                    "🧡 Semoga di hari yang spesial ini kamu bisa menikmati hari kamu ya sayang",
+                    "💛 Semoga hari ini bisa jadi hari yang indah ya, dan sama halnya dengan besok, lusa, dan selamanya",
+                    "💚 Semoga hati kamu selalu dipenuhi dengan rasa sayang dari siapapun itu ya sayang",
+                    "💙 Semoga semua agenda kamu berjalan dengan lancar sayang",
+                    "💜 Semoga ada hal yang bisa kamu syukuri hari ini sayang",
+                    "🤎 Semoga hari ini ga panas-panas banget ya, kalo panas juga semoga bisa turun hujan",
+                    "🖤 Semoga kamu selalu dipertemukan dengan orang-orang baik dan kisah-kisah yang baik",
+                    "🤍 Semoga senyum kamu ga redup hari ini, tapi senyum kamu selalu muncul setiap hari ya sayang",
+                    "💗 Semoga 2 bulan yang mau menuju ke 3 bulan itu selalu dipenuhi dengan cinta yang selalu kamu inginkan ya sayang"
+                ]
+            },
+            photobooth: {
+                badge: "Foto Penutup",
+                title: "My eyes always adore how great you are",
+                date: "And I wish you know that you deserved to be love fully.",
+                story: `To my dearest love, Ein. Mas ga tau harus dengan berapa kalimat lagi yang bisa menjelaskan tentang semua cinta mas. Mas emang ga pinter buat ngomongin semuanya
+                        tapi semua yang mas kasih ke kamu, mas ucapin, dan mas tunjukkan ke kamu itu semuanya bener-bener tulus semua dari lubuk hati mas yang terdalam. Sayang, makasih 
+                        ya buat 2 bulannya sayang, makasih juga karena satu pertemuan kita itu yang ga pernah disangka. Semua waktu yang udah kita habiskan berdua juga selalu berhasil 
+                        bikin mas mikir mau seberat apapun hari mas, selama ada kamu hari itu rasanya ga berat lagi. Makasih ya sayang untuk semua hal yang udah kamu kasih untuk mas juga. 
+                        Cantik, mas minta maaf ya if i ever hurt your feeling atau bikin kamu badmood, mas selalu minta maaf ya sayang. Mas ga pernah berniat bikin perasaan kamu sakit, 
+                        mas justru pengen jaga perasaan kamu terus sayang, tapi pastinya beberapa kali ada ya mas lakuin kesalahan yang bikin kamu kesel, jadi mas minta maaf ya sayang. 
+                        Mas harap perasaan kesel itu ga lama ya sayang, karena kamu tau sendiri seberapa kangennya mas sama kamu sekalinya ditinggal sama kamu, apa lagi kalo didiemin :( 
+                        Mas love you so much sayang, it hurt me too whenever i made you mad or sad, mas ga selalu nyalahin diri mas sendiri sih, tapi pasti ada guilty yang bikin mas sedih 
+                        seharusnya apa yang mas lakuin bisa bikin kamu marah atau sedih itu dari awal ga usah mas lakuin aja. Mas ga jauh dari kata salah sayang, jadi kalo selama ini mas 
+                        ada pernah bikin kesalahan sama kamu, coba bicarakan ya sayang, jangan pernah dipendem sendiri cantik. Kamu boleh cerita sama temen-temen deket kamu, jiw, ken, nyle, 
+                        kahi, atau temen kamu yang lainnya, kamu boleh cerita sama mereka, minta pendapat dan pandangan mereka, tanya saran dan lain-lain, tapi kalo kamu udah siap 
+                        bilang sama mas, bilang ya sayang, jangan biarin mas ga tau kesalahan mas sendiri yang bikin kamu sedih marah dan kesel, apa lagi sampe nyakitin hati kamu ya sayang, 
+                        hati kamu, perasaan kamu apa pun itu. Jangan pernah takut buat ngomong sama mas ya sayang, reaksi mas ga bakal sembarangan, mas bakal pahami teguran kamu ke mas, 
+                        mas ga akan nutupin apa apa, mas ga akan bohong sama kamu, dan mas ga akan defend diri mas sendiri apa lagi kalo mas emang salah, kalo ternyata miskomunikasi juga mas 
+                        bakal bilang dengan bahasa yang baik ya sayang, mas coba jelaskan sampe kita ada dalam paham yang sama. Intinya jangan pernah dipendem ya sayang, mas tau kamu bukan 
+                        tipe seseorang yang mendem semuanya sendirian, selama kamu bisa sampaikan suara kamu pasti kamu bakal bilang dan mas selalu percaya kamu juga mau berbagi ke mas. 
+                        Sama halnya dengan mas, kalo ada sesuatu yang bikin hati mas sesak, mas bakal kasih tau ke kamu ya sayang. Kita sama-sama ga mau ada di posisi yang terlalu berat
+                        maka dari itu semuanya kita selesaikan dengan kepala dingin ya ntik. Also last, thank you for being the reason mas stay bareng kamu ya sayang. Emang banyak banget 
+                        ujian mas yang kapan aja bisa bikin mas nyerah, tapi kamu selalu jadi alasan mas mau berusaha lebih dalam dan dalam lagi, setidaknya buat liat kamu senyum dan 
+                        bangga sama mas. Mas sendiri juga bakal selalu bangga sama kamu sayang, so i hope you love yourself as how much i love you ya ntik. I hope your life is getting 
+                        more lighter and lighter ya ntik, beban apapun yang lagi kamu angkat, kamu boleh bagi separuh ke mas, mas akan bantu angkat itu dan bantu selesaikan kalo emang 
+                        boleh dan mas bisa bantu. And forever, i will love you more than anything sayang, happy mensive ya sayang, enjoy the day, i want to see your smile for the whole day.`,
+                photos: [
+                    "photobooth1.jpg",
+                    "photobooth2.jpg",
+                    "photobooth3.jpg"
+                ],
+                letterTitle: "Pesan terakhir untuk hari ini,",
+                letterBody: [
+                    "Mas ga tau udah bilang berapa kali, tapi sekali lagi, happy mensive sayang. Mas tau mensive kita bulan ini bertepatan di hari senin, dan mas ga bisa memprediksi kesibukan dadakan yang bakal terjadi, tapi mas harap website ini bisa menemani waktu kamu untuk beberapa saat ya sayang. Mau kamu buka sekali, dua kali, atau lebih dari itu juga bebas ya sayang, mas juga berharap semoga ini bisa menemani sebagian dari hari kamu sayang, kalo mas nanti bisa hadir awal juga mas bakal hadir awal, kalo mas ada waktu senggang banyak juga mas temenin lewat chat ya sayang.",
+                    "Kalo ada hal-hal yang mau kamu ceritakan ke mas tentang apa pun itu hari ini boleh ya sayang. Mas bakal dengerin semuanya dengan baik sayang. Semoga di hari ini, hari yang spesial ini mas berharap bakal lebih banyak senyum di wajah kamu ya sayang. I hope you know how much i love you sayang, mas minta maaf ya kalo semua ini kalimatnya panjang, mungkin kamu capek bacanya, mungkin bikin kamu ngantuk, mungkin bikin kamu bingung juga di beberapa kalimatnya, tapi inti dari semua hadiah ini mas cuman mau bilang kalo mas sayang banget sama kamu dan mas akan mengusahakan semuanya untuk kamu sayang, mau susah mau gampang, mas mau kasih semua usaha mas tentang seberapa sayangnya mas sama kamu."
+                ],
+                letterSign: "Ale akan selalu mengikuti indahnya matamu, Ein"
+            }
+        };
+
+        let audioReady = false;
+        let cassetteLoop = null;
+        let isCassettePlaying = false;
+
+        async function initAudio() {
+            if (!audioReady && window.Tone) {
+                await Tone.start();
+                audioReady = true;
+            }
+        }
+
+        // Efek suara klik kertas / tombol lembut
+        async function playPaperSound() {
+            try {
+                await initAudio();
+                const synth = new Tone.MembraneSynth({
+                    pitchDecay: 0.02,
+                    octaves: 2,
+                    envelope: { attack: 0.001, decay: 0.08, sustain: 0 }
+                }).toDestination();
+                synth.volume.value = -16;
+                synth.triggerAttackRelease("C3", "32n");
+            } catch (e) {}
+        }
+
+        // Efek suara shutter kamera polaroid
+        async function playShutterSound() {
+            try {
+                await initAudio();
+                const noise = new Tone.NoiseSynth({
+                    noise: { type: "white" },
+                    envelope: { attack: 0.005, decay: 0.09, sustain: 0 }
+                }).toDestination();
+                noise.volume.value = -10;
+                noise.triggerAttackRelease("16n");
+            } catch (e) {}
+        }
+
+        // Efek melodi kotak musik lembut untuk Kaset Pita
+        async function toggleCassetteAudio(btnEl) {
+            await initAudio();
+            const reelLeft = document.getElementById('reel-left');
+            const reelRight = document.getElementById('reel-right');
+            const statusText = document.getElementById('cassette-status');
+
+            if (isCassettePlaying) {
+                isCassettePlaying = false;
+                if (cassetteLoop) {
+                    cassetteLoop.stop();
+                    cassetteLoop.dispose();
+                    cassetteLoop = null;
+                }
+                Tone.Transport.stop();
+                reelLeft?.classList.remove('reel-spinning');
+                reelRight?.classList.remove('reel-spinning');
+                btnEl.innerHTML = `<span>▶</span> Putar Melodi Kenangan`;
+                if (statusText) statusText.textContent = "Putar musik dengan menekan Play";
+            } else {
+                isCassettePlaying = true;
+                reelLeft?.classList.add('reel-spinning');
+                reelRight?.classList.add('reel-spinning');
+                btnEl.innerHTML = `<span>⏸</span> Jeda Melodi`;
+                if (statusText) statusText.textContent = "Sedang memutar Side A...";
+
+                const synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.08, decay: 0.4, sustain: 0.2, release: 1.2 }
+                }).toDestination();
+                synth.volume.value = -12;
+
+                const notes = ["E4", "G4", "B4", "A4", "G4", "E4", "D4", "E4"];
+                let idx = 0;
+                cassetteLoop = new Tone.Loop((time) => {
+                    synth.triggerAttackRelease(notes[idx % notes.length], "4n", time);
+                    idx++;
+                }, "2n").start(0);
+                Tone.Transport.start();
+            }
+        }
+
+        function stopAllMedia() {
+            if (isCassettePlaying) {
+                isCassettePlaying = false;
+                if (cassetteLoop) {
+                    cassetteLoop.stop();
+                    cassetteLoop.dispose();
+                    cassetteLoop = null;
+                }
+                if (window.Tone) Tone.Transport.stop();
+            }
+        }
+
+        function openItemPage(itemKey) {
+            playPaperSound();
+            const data = SCRAPBOOK_DATA[itemKey];
+            if (!data) return;
+
+            currentItemData = data;
+            cassetteTrackIndex = 0;
+            cassetteQuoteIndex = 0;
+
+            document.getElementById('detail-badge').textContent = data.badge;
+            document.getElementById('detail-title').textContent = data.title;
+            document.getElementById('detail-date').textContent = data.date;
+
+            const heroArea = document.getElementById('detail-hero-area');
+            const storyEl = document.getElementById('detail-story');
+            const storyBox = storyEl.parentElement;
+            const titleEl = document.getElementById('detail-title');
+            const dateEl = document.getElementById('detail-date');
+
+            if (itemKey === 'photobooth') {
+                heroArea.innerHTML = '';
+
+                titleEl.className = 'font-handwriting text-4xl sm:text-5xl font-bold text-[#3b322c] text-center mb-2';
+                dateEl.className = 'text-xs uppercase tracking-[0.2em] text-[#8c7a6b] text-center mb-6';
+                storyBox.className = 'max-w-2xl mx-auto mb-10 clearfix';
+                storyEl.className = 'font-serif-story text-xs sm:text-sm leading-7 sm:leading-8 text-[#4a3f37] text-left whitespace-normal break-words';
+
+                const pbPhotos = Array.isArray(data.photos) && data.photos.length > 0
+                    ? data.photos
+                    : ['photobooth1.jpg', 'photobooth2.jpg', 'photobooth3.jpg'];
+
+                const photoboothStripHtml = `
+                    <div class="float-right ml-3 sm:ml-6 mt-2 mb-3 w-24 sm:w-28 shrink-0 bg-[#fcfaf5] p-2 pb-4 rounded-sm shadow-md border border-[#dfd3be] rotate-2 hover:rotate-0 transition-transform duration-300">
+                        <div class="flex flex-col gap-2">
+                            <div class="w-full aspect-square bg-[#f4ede0] rounded-[2px] overflow-hidden flex items-center justify-center">
+                                <img src="${pbPhotos[0] || ''}" alt="Foto Photobooth 1" class="w-full h-full object-contain block" />
+                            </div>
+                            <div class="w-full aspect-square bg-[#f4ede0] rounded-[2px] overflow-hidden flex items-center justify-center">
+                                <img src="${pbPhotos[1] || ''}" alt="Foto Photobooth 2" class="w-full h-full object-contain block" />
+                            </div>
+                            <div class="w-full aspect-square bg-[#f4ede0] rounded-[2px] overflow-hidden flex items-center justify-center">
+                                <img src="${pbPhotos[2] || ''}" alt="Foto Photobooth 3" class="w-full h-full object-contain block" />
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                const cleanStory = String(data.story || '').replace(/\s+/g, ' ').trim();
+                storyEl.innerHTML = `${photoboothStripHtml}${cleanStory}`;
+            } else {
+                titleEl.className = 'font-handwriting text-4xl sm:text-5xl font-bold text-[#3b322c] mb-3';
+                dateEl.className = 'text-xs uppercase tracking-[0.2em] text-[#8c7a6b] mb-5';
+                storyBox.className = 'text-center max-w-xl mx-auto mb-10';
+                storyEl.className = 'font-serif-story text-xs sm:text-sm leading-relaxed text-[#4a3f37]';
+                storyEl.textContent = data.story;
+
+                renderHeroInteraction(itemKey, data);
+            }
+
+            renderInteractiveLetter(itemKey, data);
+
+            const homeView = document.getElementById('home-view');
+            const detailView = document.getElementById('detail-view');
+
+            homeView.classList.remove('page-visible');
+            homeView.classList.add('page-hidden');
+
+            setTimeout(() => {
+                window.scrollTo({ top: 0, behavior: 'instant' });
+                detailView.classList.remove('page-hidden');
+                detailView.classList.add('page-visible');
+            }, 180);
+        }
+
+        function goBackHome() {
+            playPaperSound();
+            stopAllMedia();
+
+            const homeView = document.getElementById('home-view');
+            const detailView = document.getElementById('detail-view');
+
+            detailView.classList.remove('page-visible');
+            detailView.classList.add('page-hidden');
+
+            setTimeout(() => {
+                homeView.classList.remove('page-hidden');
+                homeView.classList.add('page-visible');
+            }, 180);
+        }
+
+        function renderHeroInteraction(itemKey, data) {
+            const container = document.getElementById('detail-hero-area');
+
+            if (itemKey === 'polaroid') {
+                // ITEM 1: Bingkai Polaroid yang bisa ganti filter warna + tombol jepret ulang 
+                const polaroidSrc = data.photoSrc || 'uusep.jpg';
+
+                container.innerHTML = `
+                    <div id="polaroid-card" class="bg-white p-3.5 pb-12 rounded-md shadow-lg border border-[#e5dccb] transition-all duration-500 rotate-1 max-w-xs w-full">
+                        <div id="polaroid-photo" class="w-full h-52 rounded-sm overflow-hidden relative bg-[#e8dfd1] filter-warm transition-all duration-500">
+                            <img src="${polaroidSrc}" alt="Kenangan Polaroid" class="w-full h-full object-cover object-center select-none" />
+                            <div id="polaroid-flash" class="absolute inset-0 bg-white opacity-0 pointer-events-none transition-opacity duration-300"></div>
+                        </div>
+                        <p class="font-handwriting text-2xl text-center text-[#4a3f37] mt-3">${data.photoCaption}</p>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-2 mt-5">
+                        <button onclick="changePolaroidFilter('filter-warm')" class="px-3.5 py-1.5 text-xs rounded-full bg-[#efe7d6] hover:bg-[#d6c9b4] text-[#3b322c] font-medium transition cursor-pointer">Warm</button>
+                        <button onclick="changePolaroidFilter('filter-vintage')" class="px-3.5 py-1.5 text-xs rounded-full bg-[#efe7d6] hover:bg-[#d6c9b4] text-[#3b322c] font-medium transition cursor-pointer">Soft Vintage</button>
+                        <button onclick="changePolaroidFilter('filter-bw')" class="px-3.5 py-1.5 text-xs rounded-full bg-[#efe7d6] hover:bg-[#d6c9b4] text-[#3b322c] font-medium transition cursor-pointer">Black and White</button>
+                        <button onclick="changePolaroidFilter('filter-dreamy')" class="px-3.5 py-1.5 text-xs rounded-full bg-[#efe7d6] hover:bg-[#d6c9b4] text-[#3b322c] font-medium transition cursor-pointer">Dreamy</button>
+                        <button onclick="triggerPolaroidSnap()" class="px-3.5 py-1.5 text-xs rounded-full bg-[#c86d51] hover:bg-[#b55c41] text-white font-medium transition cursor-pointer">📸 Ambil Gambar</button>
+                    </div>
+                `;
+            }
+            else if (itemKey === 'cassette') {
+                // ITEM 2: Kaset Pita dengan Roda Berputar, 3 Musik Berurutan, & Kutipan
+                const playlist = Array.isArray(data.playlist) && data.playlist.length > 0
+                    ? data.playlist
+                    : [
+                        { title: 'Anyone - Justin Bieber', src: 'lagu1.mp3' },
+                        { title: 'Lebih Indah - Adera', src: 'lagu2.mp3' },
+                        { title: 'Two Fools - Enhypen', src: 'lagu3.mp3' }
+                    ];
+
+                cassetteTrackIndex = 0;
+                const firstTrack = playlist[0];
+
+                container.innerHTML = `
+                    <div class="w-full max-w-xs bg-[#3d3530] p-4 rounded-2xl shadow-lg border-2 border-[#26201d]">
+                        <div class="bg-[#f5ebd6] rounded-xl p-3">
+                            <div class="bg-[#d97757] text-[#fcf9f2] text-xs font-semibold px-3 py-1 rounded-md flex justify-between mb-3">
+                                <span>SIDE A • LOVE SONG</span>
+                                <span id="cassette-track-counter">TRACK 1/${playlist.length}</span>
+                            </div>
+                            <div class="bg-[#2b2522] rounded-full py-2.5 px-5 flex items-center justify-between">
+                                <div id="reel-left" class="w-9 h-9 rounded-full bg-[#f5ebd6] flex items-center justify-center border-2 border-[#8c7a6b] transition-transform">
+                                    <div class="w-3 h-3 rounded-full bg-[#2b2522]"></div>
+                                </div>
+                                <div class="h-5 w-14 bg-[#5e3a24] rounded-sm"></div>
+                                <div id="reel-right" class="w-9 h-9 rounded-full bg-[#f5ebd6] flex items-center justify-center border-2 border-[#8c7a6b] transition-transform">
+                                    <div class="w-3 h-3 rounded-full bg-[#2b2522]"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <p id="cassette-track-title" class="text-center text-xs font-medium text-[#f5ebd6] mt-3 truncate">
+                            ${firstTrack.title}
+                        </p>
+                        <p id="cassette-status" class="text-center text-xs text-[#d6c9b4] mt-1">Putar lagu dengan klik Play</p>
+                        <audio id="cassette-player" src="${firstTrack.src}" preload="metadata"></audio>
+                    </div>
+                    <div class="flex flex-col items-center gap-3 mt-5">
+                        <div class="flex flex-wrap items-center justify-center gap-2">
+                            <button onclick="toggleCassetteAudio()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#c86d51] hover:bg-[#b55c41] text-white text-sm font-medium shadow transition cursor-pointer">
+                                <span id="cassette-icon">▶</span> <span id="cassette-btn-label">Putar Lagu</span>
+                            </button>
+                            <button onclick="nextCassetteTrack()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#7c9070] hover:bg-[#687a5d] text-white text-sm font-medium shadow transition cursor-pointer">
+                                <span>⏭</span> Musik Berikutnya
+                            </button>
+                        </div>
+                        <p id="cassette-quote" class="font-serif-story italic text-sm text-[#6e6055] text-center max-w-md px-4">
+                            ${data.quotes[0]}
+                        </p>
+                    </div>
+                `;
+            }
+            else if (itemKey === 'flowerjar') {
+                // ITEM 3: Toples Bunga Mawar Merah & Hitam + Tabur Kelopak + Mode Buket 
+                container.innerHTML = `
+                    <div id="flower-mode-jar" class="flex flex-col items-center">
+                        <div id="jar-stage" class="relative w-44 h-52 flex items-center justify-center cursor-pointer float-gentle" onclick="scatterPetals()">
+                            <svg viewBox="0 0 180 230" class="w-40 h-auto drop-shadow-md overflow-visible">
+                                <!-- Tutup Gabus -->
+                                <path d="M62 22 H118 L113 44 H67 Z" fill="#c69665" stroke="#3b322c" stroke-width="3.5" stroke-linejoin="round"/>
+                                <!-- Bibir Toples -->
+                                <rect x="56" y="42" width="68" height="11" rx="5" fill="#e3f1f5" stroke="#3b322c" stroke-width="3.5"/>
+                                <!-- Bodi Kaca -->
+                                <path d="M64 53 H116 C132 62 140 76 140 96 V192 C140 206 129 216 115 216 H65 C51 216 40 206 40 192 V96 C40 76 48 62 64 53 Z" fill="rgba(235, 247, 250, 0.75)" stroke="#3b322c" stroke-width="3.5"/>
+                                <!-- Tangkai & Daun -->
+                                <path d="M88 205 Q80 148 72 95" fill="none" stroke="#4f6343" stroke-width="3.2" stroke-linecap="round"/>
+                                <path d="M92 205 Q100 145 108 90" fill="none" stroke="#4f6343" stroke-width="3.2" stroke-linecap="round"/>
+                                <path d="M90 205 Q90 155 91 114" fill="none" stroke="#3c4d33" stroke-width="2.8" stroke-linecap="round"/>
+                                <ellipse cx="75" cy="148" rx="9" ry="4.5" transform="rotate(-28 75 148)" fill="#5d754e" stroke="#3b322c" stroke-width="1.8"/>
+                                <ellipse cx="105" cy="142" rx="9" ry="4.5" transform="rotate(28 105 142)" fill="#5d754e" stroke="#3b322c" stroke-width="1.8"/>
+
+                                <!-- Mawar Merah -->
+                                <g transform="translate(72, 92)">
+                                    <circle cx="0" cy="-11" r="8.5" fill="#b8292f" stroke="#3b322c" stroke-width="2"/>
+                                    <circle cx="11" cy="-3" r="8.5" fill="#c93238" stroke="#3b322c" stroke-width="2"/>
+                                    <circle cx="7" cy="9" r="8.5" fill="#a62127" stroke="#3b322c" stroke-width="2"/>
+                                    <circle cx="-7" cy="9" r="8.5" fill="#b8292f" stroke="#3b322c" stroke-width="2"/>
+                                    <circle cx="-11" cy="-3" r="8.5" fill="#c93238" stroke="#3b322c" stroke-width="2"/>
+                                    <circle cx="0" cy="0" r="9.5" fill="#8f191e" stroke="#3b322c" stroke-width="2"/>
+                                    <path d="M-4.5 -1 A5 5 0 0 1 4.5 -1 A4 4 0 0 1 0 4.5" fill="none" stroke="#e05258" stroke-width="1.8" stroke-linecap="round"/>
+                                </g>
+
+                                <!-- Mawar Hitam -->
+                                <g transform="translate(108, 88)">
+                                    <circle cx="0" cy="-11" r="8.5" fill="#2c292b" stroke="#181617" stroke-width="2"/>
+                                    <circle cx="11" cy="-3" r="8.5" fill="#383437" stroke="#181617" stroke-width="2"/>
+                                    <circle cx="7" cy="9" r="8.5" fill="#232022" stroke="#181617" stroke-width="2"/>
+                                    <circle cx="-7" cy="9" r="8.5" fill="#2c292b" stroke="#181617" stroke-width="2"/>
+                                    <circle cx="-11" cy="-3" r="8.5" fill="#383437" stroke="#181617" stroke-width="2"/>
+                                    <circle cx="0" cy="0" r="9.5" fill="#181617" stroke="#3b322c" stroke-width="1.8"/>
+                                    <path d="M-4.5 -1 A5 5 0 0 1 4.5 -1 A4 4 0 0 1 0 4.5" fill="none" stroke="#6e676c" stroke-width="1.6" stroke-linecap="round"/>
+                                </g>
+
+                                <!-- Kuncup Mawar Merah Kecil -->
+                                <g transform="translate(91, 114)">
+                                    <circle cx="0" cy="0" r="8" fill="#a82329" stroke="#3b322c" stroke-width="1.8"/>
+                                    <path d="M-3.5 -1 A4 4 0 0 1 3.5 -1" fill="none" stroke="#de4e54" stroke-width="1.5" stroke-linecap="round"/>
+                                </g>
+
+                                <!-- Kilau Kaca -->
+                                <path d="M52 88 V184" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+                            </svg>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-center gap-2 mt-3">
+                            <button type="button" onclick="scatterPetals()" class="px-4 py-1.5 rounded-full bg-[#7c9070] hover:bg-[#687a5d] text-white text-xs font-medium shadow-sm transition cursor-pointer">
+                                🌹 Beri sedikit air
+                            </button>
+                            <button id="make-bouquet-btn" type="button" onclick="showFlowerBouquet()" class="hidden px-4 py-1.5 rounded-full bg-[#c86d51] hover:bg-[#b55c41] text-white text-xs font-medium shadow-sm transition cursor-pointer">
+                                💐 Keluarkan dan bentuk jadi buket
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="flower-mode-bouquet" class="hidden flex-col items-center">
+                        <div class="relative w-60 sm:w-64 h-64 flex items-center justify-center float-gentle">
+                            <svg viewBox="0 0 260 250" class="w-full h-full drop-shadow-md overflow-visible">
+                                <!-- Daun-daun latar buket -->
+                                <ellipse cx="76" cy="112" rx="14" ry="6.5" transform="rotate(-35 76 112)" fill="#5d754e" stroke="#3b322c" stroke-width="2"/>
+                                <ellipse cx="184" cy="112" rx="14" ry="6.5" transform="rotate(35 184 112)" fill="#5d754e" stroke="#3b322c" stroke-width="2"/>
+                                <ellipse cx="96" cy="128" rx="13" ry="6" transform="rotate(-20 96 128)" fill="#4f6343" stroke="#3b322c" stroke-width="2"/>
+                                <ellipse cx="164" cy="128" rx="13" ry="6" transform="rotate(20 164 128)" fill="#4f6343" stroke="#3b322c" stroke-width="2"/>
+
+                                <!-- Kertas Pembungkus Buket -->
+                                <polygon points="62,115 198,115 156,226 104,226" fill="#d9be98" stroke="#3b322c" stroke-width="3" stroke-linejoin="round"/>
+                                <polygon points="62,115 118,142 130,226 104,226" fill="#ebd7b9" stroke="#3b322c" stroke-width="2.5" stroke-linejoin="round"/>
+                                <polygon points="198,115 142,142 130,226 156,226" fill="#e3cca8" stroke="#3b322c" stroke-width="2.5" stroke-linejoin="round"/>
+
+                                <path d="M86 76 Q82 104 114 134" fill="none" stroke="#4f6343" stroke-width="3.2" stroke-linecap="round"/>
+                                <path d="M108 68 Q106 102 122 134" fill="none" stroke="#3c4d33" stroke-width="3" stroke-linecap="round"/>
+                                <path d="M130 60 Q130 98 130 134" fill="none" stroke="#4f6343" stroke-width="3.4" stroke-linecap="round"/>
+                                <path d="M152 68 Q154 102 138 134" fill="none" stroke="#3c4d33" stroke-width="3" stroke-linecap="round"/>
+                                <path d="M174 76 Q178 104 146 134" fill="none" stroke="#4f6343" stroke-width="3.2" stroke-linecap="round"/>
+                                <!-- === 5 MAWAR MERAH === -->
+                                <!-- Merah 1 -->
+                                <g transform="translate(86, 68)">
+                                    <circle cx="0" cy="-9" r="7.5" fill="#b8292f" stroke="#3b322c" stroke-width="1.8"/>
+                                    <circle cx="9" cy="-2" r="7.5" fill="#c93238" stroke="#3b322c" stroke-width="1.8"/>
+                                    <circle cx="6" cy="8" r="7.5" fill="#a62127" stroke="#3b322c" stroke-width="1.8"/>
+                                    <circle cx="-6" cy="8" r="7.5" fill="#b8292f" stroke="#3b322c" stroke-width="1.8"/>
+                                    <circle cx="-9" cy="-2" r="7.5" fill="#c93238" stroke="#3b322c" stroke-width="1.8"/>
+                                    <circle cx="0" cy="0" r="8" fill="#8f191e" stroke="#3b322c" stroke-width="1.8"/>
+                                </g>
+                                <!-- Merah 2 -->
+                                <g transform="translate(130, 52)">
+                                    <circle cx="0" cy="-9" r="7.5" fill="#c93238" stroke="#3b322c" stroke-width="1.8"/>
+                                    <circle cx="9" cy="-2" r="7.5" fill="#b8292f" stroke="#3b322c" stroke-width="1.8"/>
+                                    <circle cx="6" cy="8" r="7.5" fill="#a62127" stroke="#3b322c" stroke-width="1.8"/>
+                                    <circle cx="-6" cy="8" r="7.5" fill="#c93238" stroke="#3b322c" stroke-width="1.8"/>
+                                    <circle cx="-9" cy="-2" r="7.5" fill="#b8292f" stroke="#3b322c" stroke-width="1.8"/>
+                                    <circle cx="0" cy="0" r="8" fill="#8f191e" stroke="#3b322c" stroke-width="1.8"/>
+                                </g>
+                                <!-- Merah 3 -->
+                                <g transform="translate(174, 68)">
+                                    <circle cx="0" cy="-9" r="7.5" fill="#b8292f" stroke="#3b322c" stroke-width="1.8"/>
+                                    <circle cx="9" cy="-2" r="7.5" fill="#c93238" stroke="#3b322c" stroke-width="1.8"/>
+                                    <circle cx="6" cy="8" r="7.5" fill="#a62127" stroke="#3b322c" stroke-width="1.8"/>
+                                    <circle cx="-6" cy="8" r="7.5" fill="#b8292f" stroke="#3b322c" stroke-width="1.8"/>
+                                    <circle cx="-9" cy="-2" r="7.5" fill="#c93238" stroke="#3b322c" stroke-width="1.8"/>
+                                    <circle cx="0" cy="0" r="8" fill="#8f191e" stroke="#3b322c" stroke-width="1.8"/>
+                                </g>
+                                <!-- Merah 4 -->
+                                <g transform="translate(106, 102)">
+                                    <circle cx="0" cy="-9" r="7.5" fill="#c93238" stroke="#3b322c" stroke-width="1.8"/>
+                                    <circle cx="9" cy="-2" r="7.5" fill="#b8292f" stroke="#3b322c" stroke-width="1.8"/>
+                                    <circle cx="6" cy="8" r="7.5" fill="#a62127" stroke="#3b322c" stroke-width="1.8"/>
+                                    <circle cx="-6" cy="8" r="7.5" fill="#c93238" stroke="#3b322c" stroke-width="1.8"/>
+                                    <circle cx="-9" cy="-2" r="7.5" fill="#b8292f" stroke="#3b322c" stroke-width="1.8"/>
+                                    <circle cx="0" cy="0" r="8" fill="#8f191e" stroke="#3b322c" stroke-width="1.8"/>
+                                </g>
+                                <!-- Merah 5 -->
+                                <g transform="translate(154, 102)">
+                                    <circle cx="0" cy="-9" r="7.5" fill="#b8292f" stroke="#3b322c" stroke-width="1.8"/>
+                                    <circle cx="9" cy="-2" r="7.5" fill="#c93238" stroke="#3b322c" stroke-width="1.8"/>
+                                    <circle cx="6" cy="8" r="7.5" fill="#a62127" stroke="#3b322c" stroke-width="1.8"/>
+                                    <circle cx="-6" cy="8" r="7.5" fill="#b8292f" stroke="#3b322c" stroke-width="1.8"/>
+                                    <circle cx="-9" cy="-2" r="7.5" fill="#c93238" stroke="#3b322c" stroke-width="1.8"/>
+                                    <circle cx="0" cy="0" r="8" fill="#8f191e" stroke="#3b322c" stroke-width="1.8"/>
+                                </g>
+
+                                <!-- === 5 MAWAR HITAM === -->
+                                <!-- Hitam 1 -->
+                                <g transform="translate(108, 60)">
+                                    <circle cx="0" cy="-9" r="7.5" fill="#2c292b" stroke="#181617" stroke-width="1.8"/>
+                                    <circle cx="9" cy="-2" r="7.5" fill="#383437" stroke="#181617" stroke-width="1.8"/>
+                                    <circle cx="6" cy="8" r="7.5" fill="#232022" stroke="#181617" stroke-width="1.8"/>
+                                    <circle cx="-6" cy="8" r="7.5" fill="#2c292b" stroke="#181617" stroke-width="1.8"/>
+                                    <circle cx="-9" cy="-2" r="7.5" fill="#383437" stroke="#181617" stroke-width="1.8"/>
+                                    <circle cx="0" cy="0" r="8" fill="#181617" stroke="#3b322c" stroke-width="1.6"/>
+                                </g>
+                                <!-- Hitam 2 -->
+                                <g transform="translate(152, 60)">
+                                    <circle cx="0" cy="-9" r="7.5" fill="#383437" stroke="#181617" stroke-width="1.8"/>
+                                    <circle cx="9" cy="-2" r="7.5" fill="#2c292b" stroke="#181617" stroke-width="1.8"/>
+                                    <circle cx="6" cy="8" r="7.5" fill="#232022" stroke="#181617" stroke-width="1.8"/>
+                                    <circle cx="-6" cy="8" r="7.5" fill="#383437" stroke="#181617" stroke-width="1.8"/>
+                                    <circle cx="-9" cy="-2" r="7.5" fill="#2c292b" stroke="#181617" stroke-width="1.8"/>
+                                    <circle cx="0" cy="0" r="8" fill="#181617" stroke="#3b322c" stroke-width="1.6"/>
+                                </g>
+                                <!-- Hitam 3 -->
+                                <g transform="translate(130, 82)">
+                                    <circle cx="0" cy="-9" r="7.5" fill="#2c292b" stroke="#181617" stroke-width="1.8"/>
+                                    <circle cx="9" cy="-2" r="7.5" fill="#383437" stroke="#181617" stroke-width="1.8"/>
+                                    <circle cx="6" cy="8" r="7.5" fill="#232022" stroke="#181617" stroke-width="1.8"/>
+                                    <circle cx="-6" cy="8" r="7.5" fill="#2c292b" stroke="#181617" stroke-width="1.8"/>
+                                    <circle cx="-9" cy="-2" r="7.5" fill="#383437" stroke="#181617" stroke-width="1.8"/>
+                                    <circle cx="0" cy="0" r="8" fill="#181617" stroke="#3b322c" stroke-width="1.6"/>
+                                </g>
+                                <!-- Hitam 4 -->
+                                <g transform="translate(82, 96)">
+                                    <circle cx="0" cy="-9" r="7.5" fill="#383437" stroke="#181617" stroke-width="1.8"/>
+                                    <circle cx="9" cy="-2" r="7.5" fill="#2c292b" stroke="#181617" stroke-width="1.8"/>
+                                    <circle cx="6" cy="8" r="7.5" fill="#232022" stroke="#181617" stroke-width="1.8"/>
+                                    <circle cx="-6" cy="8" r="7.5" fill="#383437" stroke="#181617" stroke-width="1.8"/>
+                                    <circle cx="-9" cy="-2" r="7.5" fill="#2c292b" stroke="#181617" stroke-width="1.8"/>
+                                    <circle cx="0" cy="0" r="8" fill="#181617" stroke="#3b322c" stroke-width="1.6"/>
+                                </g>
+                                <!-- Hitam 5 -->
+                                <g transform="translate(178, 96)">
+                                    <circle cx="0" cy="-9" r="7.5" fill="#2c292b" stroke="#181617" stroke-width="1.8"/>
+                                    <circle cx="9" cy="-2" r="7.5" fill="#383437" stroke="#181617" stroke-width="1.8"/>
+                                    <circle cx="6" cy="8" r="7.5" fill="#232022" stroke="#181617" stroke-width="1.8"/>
+                                    <circle cx="-6" cy="8" r="7.5" fill="#2c292b" stroke="#181617" stroke-width="1.8"/>
+                                    <circle cx="-9" cy="-2" r="7.5" fill="#383437" stroke="#181617" stroke-width="1.8"/>
+                                    <circle cx="0" cy="0" r="8" fill="#181617" stroke="#3b322c" stroke-width="1.6"/>
+                                </g>
+
+                                <!-- Pita Pengikat Buket -->
+                                <path d="M98 158 Q130 168 162 158" fill="none" stroke="#c86d51" stroke-width="6" stroke-linecap="round"/>
+                                <polygon points="130,163 116,178 124,183 130,170" fill="#c86d51" stroke="#3b322c" stroke-width="1.8"/>
+                                <polygon points="130,163 144,178 136,183 130,170" fill="#c86d51" stroke="#3b322c" stroke-width="1.8"/>
+                            </svg>
+                        </div>
+
+                        <p class="text-xs text-[#6e6055] mt-1">Terbentuk sebuah buket yang cantik</p>
+
+                        <button type="button" onclick="returnFlowerToJar()" class="mt-3 px-4 py-1.5 rounded-full bg-[#3b322c] hover:bg-[#52463e] text-[#fcf9f2] text-xs font-medium shadow-sm transition cursor-pointer">
+                            Kembalikin ke toples
+                        </button>
+                    </div>
+                `;
+            }
+            else if (itemKey === 'ticket') {
+                // ITEM 4: Tiket Perjalanan yang bisa diberi Stempel 
+                container.innerHTML = `
+                    <div id="ticket-card" class="relative w-full max-w-sm bg-[#f2d399] border-2 border-[#3b322c] rounded-2xl p-5 shadow-md transition-transform duration-300">
+                        <div class="flex justify-between items-center border-b border-dashed border-[#8c6b43] pb-3 mb-3">
+                            <div>
+                                <span class="text-[10px] uppercase tracking-widest text-[#7a5c38] block">Stasiun Awal</span>
+                                <span class="font-bold text-lg text-[#3b322c]">HATI ACEL</span>
+                            </div>
+                            <span class="text-xl">🚂 --> </span>
+                            <div class="text-right">
+                                <span class="text-[10px] uppercase tracking-widest text-[#7a5c38] block">Tujuan</span>
+                                <span class="font-bold text-lg text-[#3b322c]">HATI VIAN</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center text-xs text-[#5e472c]">
+                            <span>GERBONG 01 • KURSI 15S</span>
+                            <span>NO. 2026-1221</span>
+                        </div>
+                        <!-- Stempel Tersembunyi sampai diklik -->
+                        <div id="ticket-stamp" class="hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-12 border-4 border-[#c86d51] text-[#c86d51] font-bold px-4 py-1 rounded-lg text-sm tracking-widest uppercase bg-[#f2d399]/90 shadow">
+                            TIKET BERHASIL DI VALIDASI DAN DIKENANG
+                        </div>
+                    </div>
+                    <button id="stamp-btn" onclick="stampTicket()" class="mt-4 px-5 py-2 rounded-full bg-[#3b322c] hover:bg-[#52463e] text-[#fcf9f2] text-xs font-medium shadow transition cursor-pointer">
+                        🔖 Tandai tiket ini!
+                    </button>
+                `;
+            } 
+            else if (itemKey === 'compass') {
+                // ITEM 5: Kompas yang Jarumnya Berputar & Harapan Acak
+                container.innerHTML = `
+                    <div onclick="spinCompass()" class="cursor-pointer group flex flex-col items-center">
+                        <svg viewBox="0 0 180 180" class="w-40 h-40 drop-shadow-md">
+                            <circle cx="90" cy="90" r="76" fill="#d9ab54" stroke="#3b322c" stroke-width="4"/>
+                            <circle cx="90" cy="90" r="62" fill="#fcf8ee" stroke="#8a6526" stroke-width="3"/>
+                            <text x="90" y="43" text-anchor="middle" font-size="12" font-weight="bold" fill="#c86d51">U</text>
+                            <text x="90" y="146" text-anchor="middle" font-size="11" font-weight="bold" fill="#3b322c">S</text>
+                            <text x="142" y="94" text-anchor="middle" font-size="11" font-weight="bold" fill="#3b322c">T</text>
+                            <text x="38" y="94" text-anchor="middle" font-size="11" font-weight="bold" fill="#3b322c">B</text>
+                            <g id="compass-needle" style="transform-origin: 90px 90px; transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);">
+                                <polygon points="90,46 99,90 81,90" fill="#d95d48" stroke="#3b322c" stroke-width="2"/>
+                                <polygon points="90,134 99,90 81,90" fill="#4f6d7a" stroke="#3b322c" stroke-width="2"/>
+                            </g>
+                            <circle cx="90" cy="90" r="7" fill="#d9ab54" stroke="#3b322c" stroke-width="2.5"/>
+                        </svg>
+                    </div>
+                    <button onclick="spinCompass()" class="mt-3 px-4 py-1.5 rounded-full bg-[#d9ab54] hover:bg-[#c79942] text-[#3b322c] text-xs font-semibold shadow-sm transition cursor-pointer">
+                        🧭 Klik kompas dan lihatlah harapan indahku untukmu (ada 10)
+                    </button>
+                    <p id="compass-wish" class="mt-3 text-sm font-serif-story italic text-[#5c4f45] text-center max-w-md min-h-[1.5rem]"></p>
+                `;
+            }
+        }
+
+        function changePolaroidFilter(filterClass) {
+            playPaperSound();
+            const photo = document.getElementById('polaroid-photo');
+            if (!photo) return;
+            photo.classList.remove('filter-warm', 'filter-vintage', 'filter-bw', 'filter-dreamy');
+            photo.classList.add(filterClass);
+        }
+
+        function triggerPolaroidSnap() {
+            playShutterSound();
+            const flash = document.getElementById('polaroid-flash');
+            const card = document.getElementById('polaroid-card');
+            if (flash && card) {
+                flash.style.opacity = '0.95';
+                card.style.transform = 'scale(1.03) rotate(-1deg)';
+                setTimeout(() => {
+                    flash.style.opacity = '0';
+                    card.style.transform = 'scale(1) rotate(1deg)';
+                }, 220);
+            }
+        }
+
+        function scatterPetals() {
+            playPaperSound();
+            const stage = document.getElementById('jar-stage');
+            const bouquetBtn = document.getElementById('make-bouquet-btn');
+            if (bouquetBtn) {
+                bouquetBtn.classList.remove('hidden');
+            }
+            if (!stage) return;
+
+            const colors = ['#b8292f', '#8f191e', '#c93238', '#2c292b', '#181617'];
+            for (let i = 0; i < 10; i++) {
+                const petal = document.createElement('span');
+                petal.className = 'absolute w-3 h-3 rounded-full pointer-events-none transition-all duration-1000 ease-out';
+                petal.style.backgroundColor = colors[i % colors.length];
+                petal.style.left = '50%';
+                petal.style.top = '40%';
+                stage.appendChild(petal);
+
+                const dx = (Math.random() - 0.5) * 180;
+                const dy = (Math.random() - 0.3) * 140;
+                requestAnimationFrame(() => {
+                    petal.style.transform = `translate(${dx}px, ${dy}px) rotate(${Math.random() * 360}deg)`;
+                    petal.style.opacity = '0';
+                });
+                setTimeout(() => petal.remove(), 1050);
+            }
+        }
+
+        function showFlowerBouquet() {
+            playPaperSound();
+            const jarMode = document.getElementById('flower-mode-jar');
+            const bouquetMode = document.getElementById('flower-mode-bouquet');
+            if (jarMode) jarMode.classList.add('hidden');
+            if (bouquetMode) {
+                bouquetMode.classList.remove('hidden');
+                bouquetMode.classList.add('flex');
+                bouquetMode.animate([
+                    { opacity: 0, transform: 'scale(0.92)' },
+                    { opacity: 1, transform: 'scale(1)' }
+                ], { duration: 350, easing: 'ease-out' });
+            }
+        }
+
+        function returnFlowerToJar() {
+            playPaperSound();
+            const jarMode = document.getElementById('flower-mode-jar');
+            const bouquetMode = document.getElementById('flower-mode-bouquet');
+            if (bouquetMode) {
+                bouquetMode.classList.add('hidden');
+                bouquetMode.classList.remove('flex');
+            }
+            if (jarMode) {
+                jarMode.classList.remove('hidden');
+                jarMode.animate([
+                    { opacity: 0, transform: 'scale(0.95)' },
+                    { opacity: 1, transform: 'scale(1)' }
+                ], { duration: 300, easing: 'ease-out' });
+            }
+        }
+
+        function stampTicket() {
+            playPaperSound();
+            const stamp = document.getElementById('ticket-stamp');
+            const btn = document.getElementById('stamp-btn');
+            if (stamp) {
+                stamp.classList.remove('hidden');
+                stamp.animate([
+                    { transform: 'translate(-50%, -50%) scale(1.6) rotate(-12deg)', opacity: 0 },
+                    { transform: 'translate(-50%, -50%) scale(1) rotate(-12deg)', opacity: 1 }
+                ], { duration: 250, easing: 'ease-out' });
+            }
+            if (btn) {
+                btn.textContent = '✓ Tiket telah ditandai';
+                btn.disabled = true;
+                btn.classList.add('opacity-60');
+            }
+        }
+
+        let currentCompassDeg = 0;
+        function spinCompass() {
+            playPaperSound();
+            const needle = document.getElementById('compass-needle');
+            const wishEl = document.getElementById('compass-wish');
+            currentCompassDeg += 360 + Math.floor(Math.random() * 270);
+            if (needle) {
+                needle.style.transform = `rotate(${currentCompassDeg}deg)`;
+            }
+            if (wishEl) {
+                const wishes = SCRAPBOOK_DATA.compass.wishes;
+                const randomWish = wishes[Math.floor(Math.random() * wishes.length)];
+                wishEl.style.opacity = 0;
+                setTimeout(() => {
+                    wishEl.textContent = randomWish;
+                    wishEl.style.transition = 'opacity 0.5s ease';
+                    wishEl.style.opacity = 1;
+                }, 350);
+            }
+        }
+
+        function renderInteractiveLetter(itemKey, data) {
+            const container = document.getElementById('detail-letter-area');
+            const paragraphsHtml = data.letterBody
+                .map(p => `<p class="mb-4 text-[#3b322c] font-serif-story text-sm sm:text-base leading-8">${p}</p>`)
+                .join('');
+
+            container.innerHTML = `
+                <div class="border-t border-dashed border-[#d6c9b4] pt-8">
+                    <!-- Amplop Tertutup -->
+                    <div id="envelope-box" onclick="toggleLetterOpen()" 
+                        class="group cursor-pointer mx-auto max-w-md bg-[#e8d5b7] hover:bg-[#e2cca9] border-2 border-[#bfa682] rounded-2xl p-6 text-center shadow-md transition-all duration-300 relative overflow-hidden">
+                        <div class="w-12 h-12 mx-auto mb-2 rounded-full bg-[#c86d51] text-[#fcf9f2] flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform">
+                            <span class="text-lg">✉</span>
+                        </div>
+                        <p class="font-handwriting text-2xl text-[#3b322c]">Ada sedikit kalimat yang ingin ku sampaikan...</p>
+                        <p id="envelope-hint" class="text-xs text-[#6e6055] mt-1">Klik untuk membuka surat</p>
+                    </div>
+
+                    <!-- Isi Kertas Surat Vintage  -->
+                    <div id="letter-paper" class="hidden mt-6 lined-paper rounded-2xl border border-[#dfd3be] p-6 sm:p-8 relative transition-all duration-500">
+                        <p class="font-handwriting text-2xl sm:text-3xl text-[#3b322c] mb-4">${data.letterTitle}</p>
+                        ${paragraphsHtml}
+                        <p class="font-handwriting text-2xl text-right text-[#6e6055] mt-6">— ${data.letterSign}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleLetterOpen() {
+            playPaperSound();
+            const paper = document.getElementById('letter-paper');
+            const hint = document.getElementById('envelope-hint');
+            if (!paper) return;
+
+            const isHidden = paper.classList.contains('hidden');
+            if (isHidden) {
+                paper.classList.remove('hidden');
+                paper.animate([
+                    { opacity: 0, transform: 'translateY(-12px)' },
+                    { opacity: 1, transform: 'translateY(0)' }
+                ], { duration: 400, easing: 'ease-out' });
+                if (hint) hint.textContent = "Klik untuk menutup surat";
+            } else {
+                paper.classList.add('hidden');
+                if (hint) hint.textContent = "Klik untuk membuka surat";
+            }
+        }
+
+        let currentItemData = null;
+        let cassetteTrackIndex = 0;
+        let cassetteQuoteIndex = 0;
+
+        function getCassettePlaylist() {
+            if (Array.isArray(currentItemData?.playlist) && currentItemData.playlist.length > 0) {
+                return currentItemData.playlist;
+            }
+            return [
+                { title: 'Anyone - Justin Bieber', src: 'lagu1.mp3' },
+                { title: 'Lebih Indah - Adera', src: 'lagu2.mp3' },
+                { title: 'Two Fools - Enhypen', src: 'lagu3.mp3' }
+            ];
+        }
+
+        function updateCassetteUI(index, total, isPlaying) {
+            const reelLeft = document.getElementById('reel-left');
+            const reelRight = document.getElementById('reel-right');
+            const statusText = document.getElementById('cassette-status');
+            const iconEl = document.getElementById('cassette-icon');
+            const labelEl = document.getElementById('cassette-btn-label');
+            const counterEl = document.getElementById('cassette-track-counter');
+            const titleEl = document.getElementById('cassette-track-title');
+            const playlist = getCassettePlaylist();
+
+            if (counterEl) counterEl.textContent = `TRACK ${index + 1}/${total}`;
+            if (titleEl && playlist[index]) titleEl.textContent = playlist[index].title;
+
+            if (isPlaying) {
+                reelLeft?.classList.add('animate-spin');
+                reelRight?.classList.add('animate-spin');
+                if (statusText) statusText.textContent = 'Sedang memutar • Klik untuk pause';
+                if (iconEl) iconEl.textContent = '❚❚';
+                if (labelEl) labelEl.textContent = 'Lagu di Pause';
+            } else {
+                reelLeft?.classList.remove('animate-spin');
+                reelRight?.classList.remove('animate-spin');
+                if (statusText) statusText.textContent = 'Musik dipause • Klik play';
+                if (iconEl) iconEl.textContent = '▶';
+                if (labelEl) labelEl.textContent = 'Play';
+            }
+        }
+
+        function toggleCassetteAudio() {
+            playPaperSound();
+            const audio = document.getElementById('cassette-player');
+            const quoteEl = document.getElementById('cassette-quote');
+            const playlist = getCassettePlaylist();
+
+            if (!audio) return;
+
+            if (audio.paused) {
+                audio.play().then(() => {
+                    updateCassetteUI(cassetteTrackIndex, playlist.length, true);
+                    if (Array.isArray(currentItemData?.quotes) && currentItemData.quotes.length > 0 && quoteEl) {
+                        cassetteQuoteIndex = (cassetteQuoteIndex + 1) % currentItemData.quotes.length;
+                        quoteEl.textContent = currentItemData.quotes[cassetteQuoteIndex];
+                    }
+                }).catch(() => {
+                    const statusText = document.getElementById('cassette-status');
+                    if (statusText) statusText.textContent = 'File audio gagal diputar';
+                });
+            } else {
+                audio.pause();
+                updateCassetteUI(cassetteTrackIndex, playlist.length, false);
+            }
+        }
+
+        function nextCassetteTrack() {
+            playPaperSound();
+            const audio = document.getElementById('cassette-player');
+            const quoteEl = document.getElementById('cassette-quote');
+            const playlist = getCassettePlaylist();
+
+            if (!audio || playlist.length === 0) return;
+
+            cassetteTrackIndex = (cassetteTrackIndex + 1) % playlist.length;
+            const nextTrack = playlist[cassetteTrackIndex];
+
+            audio.src = nextTrack.src;
+            audio.load();
+            audio.play().then(() => {
+                updateCassetteUI(cassetteTrackIndex, playlist.length, true);
+            }).catch(() => {
+                updateCassetteUI(cassetteTrackIndex, playlist.length, false);
+                const statusText = document.getElementById('cassette-status');
+                if (statusText) statusText.textContent = `Gagal memuat ${nextTrack.src}`;
+            });
+
+            if (Array.isArray(currentItemData?.quotes) && currentItemData.quotes.length > 0 && quoteEl) {
+                cassetteQuoteIndex = (cassetteQuoteIndex + 1) % currentItemData.quotes.length;
+                quoteEl.textContent = currentItemData.quotes[cassetteQuoteIndex];
+            }
+        }
+    </script>
+</body>
+</html>
